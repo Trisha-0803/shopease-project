@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Star Rating Component Test - ShopEase</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        
+        .test-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .test-section {
+            margin-bottom: 40px;
+            padding: 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+        }
+        
+        .test-section h3 {
+            color: #667eea;
+            margin-top: 0;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+        
+        .demo-products {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .demo-product {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 15px;
+            background: #f9f9f9;
+        }
+        
+        .interactive-demo {
+            background: #f0f4ff;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        
+        .rating-output {
+            background: #fff;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 15px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .size-demo {
+            display: flex;
+            gap: 30px;
+            align-items: center;
+            margin: 15px 0;
+        }
+        
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <a href="index.html" class="back-link">← Back to ShopEase</a>
+        
+        <h1>🌟 Star Rating Component Test - Task 2</h1>
+        <p>This page demonstrates the star rating system implementation for ShopEase reviews.</p>
+        
+        <!-- Display Rating Test -->
+        <div class="test-section">
+            <h3>1. Display Ratings (Read-Only)</h3>
+            <p>Shows how average ratings appear on product listings and details:</p>
+            
+            <div class="size-demo">
+                <div>
+                    <h4>Small Size:</h4>
+                    <div id="display-small"></div>
+                </div>
+                <div>
+                    <h4>Medium Size:</h4>
+                    <div id="display-medium"></div>
+                </div>
+                <div>
+                    <h4>Large Size:</h4>
+                    <div id="display-large"></div>
+                </div>
+            </div>
+            
+            <div class="demo-products">
+                <div class="demo-product">
+                    <h4>Premium Headphones</h4>
+                    <div id="product-rating-1"></div>
+                </div>
+                <div class="demo-product">
+                    <h4>Gaming Laptop</h4>
+                    <div id="product-rating-2"></div>
+                </div>
+                <div class="demo-product">
+                    <h4>Smartphone</h4>
+                    <div id="product-rating-3"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Interactive Rating Test -->
+        <div class="test-section">
+            <h3>2. Interactive Rating Input</h3>
+            <p>Test the review submission rating interface:</p>
+            
+            <div class="interactive-demo">
+                <h4>Rate Your Experience:</h4>
+                <div id="interactive-rating-1"></div>
+                <div class="rating-output">
+                    <strong>Selected Rating:</strong> <span id="output-1">None selected</span>
+                </div>
+            </div>
+            
+            <div class="interactive-demo">
+                <h4>Rate This Product:</h4>
+                <div id="interactive-rating-2"></div>
+                <div class="rating-output">
+                    <strong>Selected Rating:</strong> <span id="output-2">None selected</span>
+                </div>
+                <button onclick="resetRating2()" style="margin-top: 10px; padding: 5px 15px;">Reset Rating</button>
+            </div>
+        </div>
+        
+        <!-- Integration with Reviews System -->
+        <div class="test-section">
+            <h3>3. Integration with Review System</h3>
+            <p>Live product ratings from the review system:</p>
+            
+            <div class="demo-products">
+                <div class="demo-product">
+                    <h4>Product 1 - Live Reviews</h4>
+                    <div id="live-rating-1"></div>
+                </div>
+                <div class="demo-product">
+                    <h4>Product 2 - Live Reviews</h4>
+                    <div id="live-rating-2"></div>
+                </div>
+            </div>
+            
+            <button onclick="refreshLiveRatings()" style="margin-top: 15px; padding: 10px 20px; background: #667eea; color: white; border: none; border-radius: 5px; cursor: pointer;">
+                🔄 Refresh Live Ratings
+            </button>
+        </div>
+        
+        <!-- Mobile Preview -->
+        <div class="test-section">
+            <h3>4. Mobile Touch Interface</h3>
+            <p>Test touch functionality on mobile devices:</p>
+            
+            <div class="interactive-demo">
+                <h4>Mobile-Optimized Rating:</h4>
+                <div id="mobile-rating"></div>
+                <div class="rating-output">
+                    <strong>Touch Rating:</strong> <span id="mobile-output">Tap stars to rate</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Component Status -->
+        <div class="test-section">
+            <h3>5. Component Status & Performance</h3>
+            <div id="component-status"></div>
+        </div>
+    </div>
+
+    <!-- Include required scripts -->
+    <script src="js/reviews.js"></script>
+    <script src="js/star-rating.js"></script>
+    
+    <script>
+        // Global variables for interactive ratings
+        let rating1Controller, rating2Controller, mobileController;
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            // Wait for components to load
+            setTimeout(initializeTests, 100);
+        });
+        
+        function initializeTests() {
+            // Test 1: Display ratings with different sizes
+            if (typeof starRating !== 'undefined') {
+                document.getElementById('display-small').innerHTML = 
+                    starRating.createDisplayRating(4.2, 45, 'small');
+                
+                document.getElementById('display-medium').innerHTML = 
+                    starRating.createDisplayRating(4.2, 45, 'medium');
+                
+                document.getElementById('display-large').innerHTML = 
+                    starRating.createDisplayRating(4.2, 45, 'large');
+                
+                // Product ratings using actual review data if available
+                if (typeof reviewsManager !== 'undefined') {
+                    const stats1 = reviewsManager.getProductReviewStats(1);
+                    document.getElementById('product-rating-1').innerHTML = 
+                        starRating.createDisplayRating(stats1.averageRating, stats1.totalReviews, 'medium');
+                    
+                    const stats2 = reviewsManager.getProductReviewStats(2);
+                    document.getElementById('product-rating-2').innerHTML = 
+                        starRating.createDisplayRating(stats2.averageRating, stats2.totalReviews, 'medium');
+                    
+                    const stats3 = reviewsManager.getProductReviewStats(3);
+                    document.getElementById('product-rating-3').innerHTML = 
+                        starRating.createDisplayRating(stats3.averageRating, stats3.totalReviews, 'medium');
+                } else {
+                    // Fallback demo ratings
+                    document.getElementById('product-rating-1').innerHTML = 
+                        starRating.createDisplayRating(4.5, 128, 'medium');
+                    document.getElementById('product-rating-2').innerHTML = 
+                        starRating.createDisplayRating(4.7, 89, 'medium');
+                    document.getElementById('product-rating-3').innerHTML = 
+                        starRating.createDisplayRating(4.3, 245, 'medium');
+                }
+                
+                // Test 2: Interactive ratings
+                rating1Controller = starRating.createInteractiveRating(
+                    'interactive-rating-1', 
+                    function(rating) {
+                        document.getElementById('output-1').textContent = 
+                            rating + '/5 stars - ' + getRatingDescription(rating);
+                    }
+                );
+                
+                rating2Controller = starRating.createInteractiveRating(
+                    'interactive-rating-2', 
+                    function(rating) {
+                        document.getElementById('output-2').textContent = 
+                            rating + '/5 stars - ' + getRatingDescription(rating);
+                    },
+                    3 // Initial rating
+                );
+                
+                // Test 4: Mobile rating
+                mobileController = starRating.createInteractiveRating(
+                    'mobile-rating',
+                    function(rating) {
+                        document.getElementById('mobile-output').textContent = 
+                            'Rated: ' + rating + '/5 stars';
+                    }
+                );
+                
+                // Test 3: Live ratings
+                refreshLiveRatings();
+                
+                // Test 5: Component status
+                updateComponentStatus();
+                
+            } else {
+                document.getElementById('component-status').innerHTML = 
+                    '<p style="color: red;">❌ Star Rating Component not loaded</p>';
+            }
+        }
+        
+        function getRatingDescription(rating) {
+            const descriptions = {
+                1: 'Poor - Very disappointed',
+                2: 'Fair - Below expectations', 
+                3: 'Good - Meets expectations',
+                4: 'Very Good - Exceeds expectations',
+                5: 'Excellent - Outstanding product'
+            };
+            return descriptions[rating] || 'No rating selected';
+        }
+        
+        function resetRating2() {
+            if (rating2Controller) {
+                rating2Controller.reset();
+                document.getElementById('output-2').textContent = 'Rating reset';
+            }
+        }
+        
+        function refreshLiveRatings() {
+            if (typeof reviewsManager !== 'undefined' && typeof starRating !== 'undefined') {
+                const stats1 = reviewsManager.getProductReviewStats(1);
+                document.getElementById('live-rating-1').innerHTML = 
+                    starRating.createDisplayRating(stats1.averageRating, stats1.totalReviews, 'medium');
+                
+                const stats2 = reviewsManager.getProductReviewStats(2);
+                document.getElementById('live-rating-2').innerHTML = 
+                    starRating.createDisplayRating(stats2.averageRating, stats2.totalReviews, 'medium');
+            } else {
+                document.getElementById('live-rating-1').innerHTML = 
+                    '<p style="color: orange;">⚠️ Review system not loaded</p>';
+                document.getElementById('live-rating-2').innerHTML = 
+                    '<p style="color: orange;">⚠️ Review system not loaded</p>';
+            }
+        }
+        
+        function updateComponentStatus() {
+            let status = '<h4>Component Load Status:</h4><ul>';
+            
+            status += typeof starRating !== 'undefined' 
+                ? '<li>✅ Star Rating Component: Loaded</li>'
+                : '<li>❌ Star Rating Component: Not loaded</li>';
+            
+            status += typeof reviewsManager !== 'undefined'
+                ? '<li>✅ Reviews Manager: Loaded</li>'
+                : '<li>❌ Reviews Manager: Not loaded</li>';
+            
+            // Test CSS injection
+            const stylesElement = document.getElementById('star-rating-styles');
+            status += stylesElement
+                ? '<li>✅ Star Rating Styles: Injected</li>'
+                : '<li>❌ Star Rating Styles: Missing</li>';
+            
+            status += '</ul>';
+            
+            status += '<h4>Performance Metrics:</h4>';
+            status += '<p>Page Load Time: ' + (performance.now().toFixed(2)) + 'ms</p>';
+            status += '<p>Components Initialized: ' + new Date().toLocaleTimeString() + '</p>';
+            
+            document.getElementById('component-status').innerHTML = status;
+        }
+        
+        // Auto-refresh status every 5 seconds
+        setInterval(updateComponentStatus, 5000);
+    </script>
+</body>
+</html>

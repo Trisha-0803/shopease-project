@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout - ShopEase</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header>
+        <nav>
+            <h1>ShopEase</h1>
+            <div>
+                <a href="index.html">Home</a>
+                <a href="products.html">Products</a>
+                <a href="wishlist.html">Wishlist</a>
+                <a href="orders.html">Orders</a>
+                <a href="cart.html">Cart</a>
+                <a href="login.html">Login</a>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <h2>Checkout</h2>
+        <div class="checkout-container">
+            <div class="checkout-form">
+                <h3>Shipping Information</h3>
+                <form id="checkout-form" onsubmit="return processOrder(event)">
+                    <div class="form-group">
+                        <input id="name" type="text" placeholder="Full Name" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <input id="email" type="email" placeholder="Email Address" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <input id="phone" type="tel" placeholder="Phone Number" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <input id="address" type="text" placeholder="Street Address" required>
+                    </div>
+                    
+                    <div class="form-row">
+                        <input id="city" type="text" placeholder="City" required>
+                        <input id="state" type="text" placeholder="State" required>
+                        <input id="zip" type="text" placeholder="ZIP Code" required>
+                    </div>
+                    
+                    <h3>Payment Method</h3>
+                    <div class="payment-methods">
+                        <label>
+                            <input type="radio" name="payment" value="card" checked>
+                            Credit/Debit Card
+                        </label>
+                        <label>
+                            <input type="radio" name="payment" value="cod">
+                            Cash on Delivery
+                        </label>
+                    </div>
+                    
+                    <div id="card-details">
+                        <div class="form-group">
+                            <input id="card-number" type="text" placeholder="Card Number" maxlength="19">
+                        </div>
+                        <div class="form-row">
+                            <input id="expiry" type="text" placeholder="MM/YY" maxlength="5">
+                            <input id="cvv" type="text" placeholder="CVV" maxlength="3">
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="place-order-btn">Place Order</button>
+                </form>
+            </div>
+            
+            <div class="order-summary">
+                <h3>Order Summary</h3>
+                <div id="order-items">
+                    <!-- Order items will be loaded here -->
+                </div>
+                <div class="total-section">
+                    <div class="total-line">
+                        <span>Subtotal:</span>
+                        <span id="subtotal">₹0</span>
+                    </div>
+                    <div class="total-line">
+                        <span>Shipping:</span>
+                        <span>₹50</span>
+                    </div>
+                    <div class="total-line total">
+                        <span>Total:</span>
+                        <span id="total">₹50</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2024 ShopEase. All rights reserved.</p>
+    </footer>
+
+    <script src="js/validation.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        // Load and display order items
+        function loadOrderSummary() {
+            const cart = JSON.parse(localStorage.getItem("cart")) || [];
+            const orderItemsContainer = document.getElementById("order-items");
+            const subtotalElement = document.getElementById("subtotal");
+            const totalElement = document.getElementById("total");
+            
+            let subtotal = 0;
+            orderItemsContainer.innerHTML = "";
+            
+            if (cart.length === 0) {
+                orderItemsContainer.innerHTML = '<p>Your cart is empty</p>';
+                return;
+            }
+            
+            cart.forEach(item => {
+                const itemTotal = item.price * item.quantity;
+                subtotal += itemTotal;
+                
+                orderItemsContainer.innerHTML += `
+                    <div class="order-item">
+                        <img src="${item.image}" alt="${item.name}" style="width: 50px; height: 50px; object-fit: cover; border-radius: 5px;">
+                        <div class="item-details">
+                            <h4>${item.name}</h4>
+                            <p>Qty: ${item.quantity}</p>
+                        </div>
+                        <div class="item-price">₹${itemTotal.toLocaleString()}</div>
+                    </div>
+                `;
+            });
+            
+            const shipping = 50;
+            const total = subtotal + shipping;
+            
+            subtotalElement.textContent = `₹${subtotal.toLocaleString()}`;
+            totalElement.textContent = `₹${total.toLocaleString()}`;
+        }
+        
+        // Process the order
+        function processOrder(event) {
+            event.preventDefault();
+            
+            // Get form data
+            const formData = {
+                name: document.getElementById("name").value,
+                email: document.getElementById("email").value,
+                phone: document.getElementById("phone").value,
+                address: document.getElementById("address").value,
+                city: document.getElementById("city").value,
+                state: document.getElementById("state").value,
+                zip: document.getElementById("zip").value,
+                paymentMethod: document.querySelector('input[name="payment"]:checked').value
+            };
+            
+            // Validate required fields
+            if (!formData.name || !formData.email || !formData.phone || !formData.address || 
+                !formData.city || !formData.state || !formData.zip) {
+                alert("Please fill in all required fields");
+                return false;
+            }
+            
+            // Get cart items
+            const cart = JSON.parse(localStorage.getItem("cart")) || [];
+            
+            if (cart.length === 0) {
+                alert("Your cart is empty");
+                return false;
+            }
+            
+            // Calculate totals
+            const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            const shipping = 50;
+            const total = subtotal + shipping;
+            
+            // Create order object
+            const order = {
+                id: 'ORD-' + Date.now(),
+                date: new Date().toLocaleDateString(),
+                items: cart,
+                customer: formData,
+                subtotal: subtotal,
+                shipping: shipping,
+                total: total,
+                status: 'Confirmed'
+            };
+            
+            // Save order to localStorage
+            const existingOrders = JSON.parse(localStorage.getItem("orders")) || [];
+            existingOrders.push(order);
+            localStorage.setItem("orders", JSON.stringify(existingOrders));
+            
+            // Clear cart
+            localStorage.removeItem("cart");
+            
+            // Show success message and redirect
+            alert(`Order placed successfully! Your order ID is ${order.id}`);
+            window.location.href = "cofirmation.html?orderId=" + order.id;
+            
+            return false;
+        }
+        
+        // Toggle card details visibility
+        function toggleCardDetails() {
+            const cardDetails = document.getElementById("card-details");
+            const paymentMethod = document.querySelector('input[name="payment"]:checked').value;
+            
+            if (paymentMethod === "card") {
+                cardDetails.style.display = "block";
+                document.getElementById("card-number").required = true;
+                document.getElementById("expiry").required = true;
+                document.getElementById("cvv").required = true;
+            } else {
+                cardDetails.style.display = "none";
+                document.getElementById("card-number").required = false;
+                document.getElementById("expiry").required = false;
+                document.getElementById("cvv").required = false;
+            }
+        }
+        
+        // Initialize page
+        document.addEventListener("DOMContentLoaded", function() {
+            loadOrderSummary();
+            
+            // Add event listeners for payment method change
+            document.querySelectorAll('input[name="payment"]').forEach(radio => {
+                radio.addEventListener('change', toggleCardDetails);
+            });
+            
+            // Initialize card details visibility
+            toggleCardDetails();
+        });
+        
+        // Format card number input
+        document.addEventListener('DOMContentLoaded', function() {
+            const cardNumberInput = document.getElementById('card-number');
+            const expiryInput = document.getElementById('expiry');
+            
+            if (cardNumberInput) {
+                cardNumberInput.addEventListener('input', function() {
+                    let value = this.value.replace(/\D/g, '');
+                    value = value.replace(/(\d{4})(?=\d)/g, '$1 ');
+                    this.value = value;
+                });
+            }
+            
+            if (expiryInput) {
+                expiryInput.addEventListener('input', function() {
+                    let value = this.value.replace(/\D/g, '');
+                    if (value.length >= 2) {
+                        value = value.substring(0,2) + '/' + value.substring(2,4);
+                    }
+                    this.value = value;
+                });
+            }
+        });
+    </script>
+</body>
+</html>

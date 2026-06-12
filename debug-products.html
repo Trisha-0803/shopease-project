@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug Products - ShopEase</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <h1>Product Loading Debug</h1>
+    <div id="debug-info"></div>
+    <div id="products"></div>
+
+    <script>
+        // Debug logging
+        console.log("Debug page started");
+        
+        function updateDebugInfo(message) {
+            const debugElement = document.getElementById('debug-info');
+            debugElement.innerHTML += '<p>' + new Date().toLocaleTimeString() + ': ' + message + '</p>';
+            console.log(message);
+        }
+        
+        updateDebugInfo("Page loaded");
+    </script>
+    
+    <script src="js/main.js"></script>
+    <script>updateDebugInfo("main.js loaded");</script>
+    
+    <script src="js/reviews.js"></script>
+    <script>updateDebugInfo("reviews.js loaded");</script>
+    
+    <script src="js/star-rating.js"></script>
+    <script>updateDebugInfo("star-rating.js loaded");</script>
+    
+    <script src="js/products.js"></script>
+    <script>
+        updateDebugInfo("products.js loaded");
+        
+        // Check if products array exists
+        setTimeout(() => {
+            updateDebugInfo("Products array exists: " + (typeof products !== 'undefined'));
+            if (typeof products !== 'undefined') {
+                updateDebugInfo("Products count: " + products.length);
+            }
+            
+            updateDebugInfo("displayProducts function exists: " + (typeof displayProducts !== 'undefined'));
+            updateDebugInfo("reviewsManager exists: " + (typeof reviewsManager !== 'undefined'));
+            updateDebugInfo("starRating exists: " + (typeof starRating !== 'undefined'));
+            
+            // Try to call displayProducts manually
+            if (typeof displayProducts !== 'undefined') {
+                updateDebugInfo("Calling displayProducts manually...");
+                try {
+                    displayProducts();
+                    updateDebugInfo("displayProducts called successfully");
+                } catch (error) {
+                    updateDebugInfo("Error calling displayProducts: " + error.message);
+                }
+            }
+        }, 500);
+    </script>
+</body>
+</html>
